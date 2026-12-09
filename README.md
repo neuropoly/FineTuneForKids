@@ -40,8 +40,8 @@ Raw T1-weighted scans are preprocessed with our BIDS-compatible pipeline, [**bra
 
 ## Pretrained weights
 
-All eight pediatric autoencoders are trained on the five public cohorts. They are attached to the [v1.0 release](https://github.com/Andjelaaaa/FineTuneForKids/releases/tag/v1.0) of this repository (53 MB each, `autoencoder-best-loss.pth`: the checkpoint with the lowest validation loss), with `SHA256SUMS.txt` to check the downloads.
-
+All eight pediatric autoencoders are trained on the five public cohorts. They are attached to the [v1.0 release](https://github.com/neuropoly/FineTuneForKids/releases/tag/v1.0) of this repository (about 50 MB each, `autoencoder-best-loss.pth`: the checkpoint with the lowest validation loss), with `SHA256SUMS.txt` to check the downloads.
+ 
 | Name | Initialisation | Invariance strategy | File |
 |---|---|---|---|
 | `baseline_pre` | Adult (MONAI) | none | `baseline_pre.tar.gz` |
@@ -52,10 +52,10 @@ All eight pediatric autoencoders are trained on the five public cohorts. They ar
 | `aug_scratch` | Random | input augmentation | `aug_scratch.tar.gz` |
 | `adv_scratch` | Random | cohort adversary | `adv_scratch.tar.gz` |
 | `aug_adv_scratch` | Random | augmentation + adversary | `aug_adv_scratch.tar.gz` |
-
+ 
 ```bash
 mkdir -p weights && cd weights
-URL=https://github.com/Andjelaaaa/FineTuneForKids/releases/download/v1.0
+URL=https://github.com/neuropoly/FineTuneForKids/releases/download/v1.0
 for m in baseline_pre aug_pre adv_pre aug_adv_pre baseline_scratch aug_scratch adv_scratch aug_adv_scratch; do
   wget -q "$URL/$m.tar.gz"
 done
@@ -63,9 +63,9 @@ wget -q "$URL/SHA256SUMS.txt"
 sha256sum -c SHA256SUMS.txt && for f in *.tar.gz; do tar -xzf "$f"; done
 cd ..
 ```
-
+ 
 This gives `weights/<name>/` folders that can be passed directly to the evaluation script:
-
+ 
 ```bash
 python scripts/evaluate/eval_autoencoder.py \
   --dataset_csv data/datasets_splits_eval.csv --out_dir outputs/eval \
@@ -77,14 +77,14 @@ python scripts/evaluate/eval_autoencoder.py \
 ```
 
 The adult starting point ("adult as is", and the initialisation for fine-tuning) is the autoencoder of the MONAI Generative Models brain latent diffusion model (Pinaya et al., 2022), trained on 31,740 adult T1-weighted MRIs from the UK Biobank. Download the checkpoint listed in its [`large_files.yml`](https://github.com/Project-MONAI/GenerativeModels/blob/main/model-zoo/models/brain_image_synthesis_latent_diffusion_model/large_files.yml):
-
+ 
 ```bash
-mkdir -p weights && cd weights
-# adult autoencoder (MONAI model zoo): use the autoencoder URL from large_files.yml
-wget -O adult_autoencoder.pth "<autoencoder URL from large_files.yml>"
-# our pediatric models
-wget <release-asset-url>/finetuned.pth
+pip install gdown
+mkdir -p weights
+gdown 1CZHwxHJWybOsDavipD0EorDPOo_mzNeX -O weights/adult_autoencoder.pth
 ```
+ 
+(Google Drive file ID taken from MONAI's `large_files.yml`, entry `models/autoencoder.pth`. If `gdown` fails, open `https://drive.google.com/uc?export=download&id=1CZHwxHJWybOsDavipD0EorDPOo_mzNeX` in a browser and save the file as `weights/adult_autoencoder.pth`.)
 
 ## Reproducing the paper
 
