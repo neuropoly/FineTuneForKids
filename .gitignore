@@ -1,0 +1,9 @@
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+*.nii.gz
+outputs/
