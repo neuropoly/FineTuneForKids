@@ -15,11 +15,21 @@ Brain MRI models trained on adults are increasingly reused in children, but earl
 
 We also test two cohort-invariance strategies (input augmentation, cohort adversary) and check invariance with an independent linear probe on frozen latents.
 
-**Main findings**
-- Fine-tuning gives the best reconstructions and anatomy (mean Dice 0.88–0.89 vs 0.84–0.85 from scratch), holds on external cohorts and at all ages; the adult model used as is fails.
-- In clinical cohorts, fine-tuned reconstructions keep the smaller putamen of children with mTBI (mild traumatic brain injury); the adult model reverses it.
-- Neither augmentation nor the adversary removes cohort information: a linear probe recovers the cohort at 0.68–0.81 balanced accuracy (chance 0.20).
+<p align="center">
+  <img src="figs/methods_figure.png" alt="Study design" width="100%">
+</p>
 
+*Study design.* **(a)** Five internal cohorts, split by participant into training, validation and test sets, and four external cohorts from other sites. **(b)** Preprocessing, released as a BIDS-compatible pipeline ([brainprep](https://github.com/Andjelaaaa/brainprep)). **(c)** Nine autoencoders: from scratch or fine-tuned from an adult model, each with or without input augmentation and a cohort adversary, plus the adult model used as is. **(d)** Evaluation; tags show the data each analysis uses.
+
+
+**Main findings**
+- Fine-tuning an adult-pretrained autoencoder gives the best reconstructions and anatomy (mean Dice 0.88–0.89 vs 0.84–0.85 from scratch), and holds on external cohorts and at all ages. The adult model used as is fails.
+- Change between visits is preserved for large compartments (cortical grey matter, white matter, ventricles) but not for small structures.
+- In clinical cohorts, children with mTBI (mild traumatic brain injury) are reconstructed as faithfully as controls, and fine-tuned reconstructions keep their smaller putamen whereas the adult model used as is does not preserve it.
+- Neither augmentation nor a cohort adversary removes cohort information. The adversary never beats a frequency-only classifier during training, yet its own head, trained on the frozen latents, recovers the cohort, and a linear probe does so at 0.68–0.81 balanced accuracy (chance 0.20). A stronger adversary hides the cohort only from its own head, at a large cost in fidelity.
+- Augmentation makes the latent robust to the simulated artefacts it was trained on (resolution, blurring), at a cost in fidelity, but not to real cohort differences.
+- The latents separate mTBI from controls barely better than cohort and scanner indicators alone.
+  
 ## Installation
 
 ```bash
